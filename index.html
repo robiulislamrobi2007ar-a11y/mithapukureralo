@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>দৈনিক মিঠাপুকুরের আলো | সত্যের সন্ধানে, মিঠাপুকুরের পাশে</title>
+  <style>
+    :root {
+      --primary: #b91c1c;
+      --primary-dark: #991b1b;
+      --accent: #0f766e;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Kalpurush", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(1200px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      padding: 6px 0;
+    }
+    .topbar .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .theme-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title {
+      font-family: "Noto Serif Bengali", "SolaimanLipi", serif;
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+    .brand-tagline {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 2px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+      min-width: 240px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 12px;
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-box button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-links {
+      display: flex;
+      list-style: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .nav-links button:hover,
+    .nav-links button.active { background: var(--primary-dark); }
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    /* Breaking News Ticker */
+    .ticker-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .ticker {
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      height: 42px;
+    }
+    .ticker-label {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 0 14px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+    .ticker-track {
+      display: flex;
+      gap: 36px;
+      white-space: nowrap;
+      padding-left: 20px;
+      animation: scroll-left 30s linear infinite;
+      font-size: 0.95rem;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes scroll-left {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    .thumb {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      padding: 16px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      position: relative;
+    }
+    .lead-card .thumb { height: 280px; font-size: 1.25rem; }
+    .news-card .thumb { height: 150px; }
+    .card-body { padding: 16px; }
+    .badge {
+      display: inline-block;
+      background: rgba(185, 28, 28, 0.1);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .lead-title {
+      font-family: "Noto Serif Bengali", "SolaimanLipi", serif;
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+
+    .section-heading {
+      font-family: "Noto Serif Bengali", "SolaimanLipi", serif;
+      font-size: 1.35rem;
+      margin: 24px 0 14px;
+      padding-left: 12px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .news-title {
+      font-family: "Noto Serif Bengali", "SolaimanLipi", serif;
+      font-size: 1.12rem;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+    .news-excerpt {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    /* Sidebar */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .widget {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .widget h3 {
+      font-family: "Noto Serif Bengali", "SolaimanLipi", serif;
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+    }
+    .list-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-item:hover .list-title { color: var(--primary); }
+    .list-title { font-weight: 600; font-size: 0.98rem; line-height: 1.35; }
+
+    .weather-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #fff;
+      padding: 16px;
+      border-radius: 8px;
+    }
+    .weather-temp { font-size: 2rem; font-weight: 700; }
+
+    .newsletter-form { display: flex; flex-direction: column; gap: 10px; }
+    .newsletter-form input {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .newsletter-form button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modal Reader */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      color: var(--text);
+      width: min(760px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      position: relative;
+    }
+    .modal-close {
+      position: sticky;
+      top: 12px;
+      float: right;
+      margin: 12px 12px 0 0;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .modal-banner { height: 180px; }
+    .modal-content { padding: 22px; }
+    .modal-content h2 {
+      font-family: "Noto Serif Bengali", "SolaimanLipi", serif;
+      font-size: 1.6rem;
+      margin: 8px 0;
+      line-height: 1.3;
+    }
+    .modal-content p {
+      margin-top: 12px;
+      font-size: 1.04rem;
+      line-height: 1.8;
+    }
+
+    /* Footer */
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 36px 0 18px;
+      margin-top: 40px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .footer-grid h4 {
+      color: #fff;
+      font-family: "Noto Serif Bengali", "SolaimanLipi", serif;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+    .footer-bottom {
+      border-top: 1px solid #334155;
+      padding-top: 14px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .news-grid { grid-template-columns: 1fr; }
+      .lead-card .thumb { height: 180px; }
+      .menu-toggle { display: block; }
+      .nav-links { display: none; flex-direction: column; width: 100%; }
+      .nav-links.open { display: flex; }
+      .nav-inner { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container">
+      <div id="live-date">মঙ্গলবার, ২৯ ডিসেম্বর ২০২৬</div>
+      <div class="topbar-actions">
+        <span>মিঠাপুকুর, রংপুর</span>
+        <button class="theme-btn" id="themeToggle" type="button">ডার্ক মোড</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="#" class="brand-title">দৈনিক মিঠাপুকুরের আলো</a>
+        <span class="brand-tagline">সত্যের সন্ধানে, মিঠাপুকুরের পাশে — নিরপেক্ষ ও নির্ভীক সংবাদমাধ্যম</span>
+      </div>
+      <form class="search-box" id="searchForm">
+        <input type="text" id="searchInput" placeholder="সংবাদ খুঁজুন..." aria-label="সংবাদ খুঁজুন" />
+        <button type="submit">খুঁজুন</button>
+      </form>
+    </div>
+  </header>
+
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <button class="menu-toggle" id="menuToggle" aria-label="মেনু খুলুন">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><button class="active" data-category="all">প্রচ্ছদ</button></li>
+        <li><button data-category="মিঠাপুকুর">মিঠাপুকুর</button></li>
+        <li><button data-category="রংপুর">রংপুর</button></li>
+        <li><button data-category="জাতীয়">জাতীয়</button></li>
+        <li><button data-category="কৃষি">কৃষি ও অর্থনীতি</button></li>
+        <li><button data-category="শিক্ষা">শিক্ষা</button></li>
+        <li><button data-category="খেলাধুলা">খেলাধুলা</button></li>
+        <li><button data-category="বিনোদন">বিনোদন</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="ticker-wrap">
+    <div class="container ticker">
+      <div class="ticker-label">সর্বশেষ সংবাদ</div>
+      <div class="ticker-track">
+        <span>• মিঠাপুকুরে শীতকালীন সবজি চাষে কৃষকদের বাম্পার ফলন, বাজারদর স্থিতিশীল</span>
+        <span>• পায়রাবন্দে বেগম রোকেয়া স্মৃতিকেন্দ্রে নতুন গবেষণা কক্ষ উদ্বোধনের প্রস্তুতি</span>
+        <span>• রংপুর-ঢাকা মহাসড়কের চার লেন প্রকল্পে গতি বেড়েছে</span>
+        <span>• মিঠাপুকুর উপজেলা স্বাস্থ্য কমপ্লেক্সে নতুন আধুনিক যন্ত্রপাতি সংযোজন</span>
+        <span>• মিঠাপুকুরে শীতকালীন সবজি চাষে কৃষকদের বাম্পার ফলন, বাজারদর স্থিতিশীল</span>
+        <span>• পায়রাবন্দে বেগম রোকেয়া স্মৃতিকেন্দ্রে নতুন গবেষণা কক্ষ উদ্বোধনের প্রস্তুতি</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="main-grid">
+      <section>
+        <div id="leadContainer"></div>
+        <h2 class="section-heading" id="sectionTitle">সর্বশেষ ও নির্বাচিত সংবাদ</h2>
+        <div class="news-grid" id="newsGrid"></div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="widget">
+          <h3>মিঠাপুকুরের আবহাওয়া</h3>
+          <div class="weather-box">
+            <div>
+              <div style="font-weight:700;">পায়রাবন্দ, মিঠাপুকুর</div>
+              <div style="font-size:0.9rem; opacity:0.9;">হালকা কুয়াশাচ্ছন্ন</div>
+            </div>
+            <div class="weather-temp">১৫°C</div>
+          </div>
+        </div>
+
+        <div class="widget">
+          <h3>সর্বাধিক পঠিত</h3>
+          <div id="popularList"></div>
+        </div>
+
+        <div class="widget">
+          <h3>সংবাদ বার্তা (নিউজলেটার)</h3>
+          <p style="font-size:0.92rem; color:var(--muted); margin-bottom:10px;">প্রতিদিনের গুরুত্বপূর্ণ খবর সরাসরি ইমেইলে পেতে সাবস্ক্রাইব করুন।</p>
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" id="newsletterEmail" placeholder="আপনার ইমেইল ঠিকানা" required />
+            <button type="submit">সাবস্ক্রাইব করুন</button>
+          </form>
+          <div id="newsletterMsg" style="font-size:0.88rem; margin-top:8px; color:var(--accent);"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="articleModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="বন্ধ করুন">×</button>
+      <div class="thumb modal-banner" id="modalBanner"></div>
+      <div class="modal-content">
+        <span class="badge" id="modalCategory"></span>
+        <h2 id="modalTitle"></h2>
+        <div class="meta" id="modalMeta"></div>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>দৈনিক মিঠাপুকুরের আলো</h4>
+          <p style="font-size:0.92rem;">রংপুর জেলার মিঠাপুকুর উপজেলার সর্বশেষ খবর, উন্নয়ন, কৃষি, শিক্ষা ও জনজীবনের বিশ্বস্ত অনলাইন সংবাদ মাধ্যম।</p>
+        </div>
+        <div>
+          <h4>যোগাযোগ</h4>
+          <p style="font-size:0.92rem;">পায়রাবন্দ, মিঠাপুকুর, রংপুর<br />ইমেইল: editor@mithapukureralo.example<br />ফোন: +৮৮০ ১৭০০-০০০০০০</p>
+        </div>
+        <div>
+          <h4>বিভাগসমূহ</h4>
+          <p style="font-size:0.92rem;">মিঠাপুকুর • রংপুর • জাতীয় • কৃষি ও অর্থনীতি • শিক্ষা • খেলাধুলা • বিনোদন</p>
+        </div>
+      </div>
+      <div class="footer-bottom">© ২০২৬ দৈনিক মিঠাপুকুরের আলো — সর্বস্বত্ব সংরক্ষিত।</div>
+    </div>
+  </footer>
+
+  <script>
+    const articles = [
+      {
+        id: 1,
+        lead: true,
+        category: "মিঠাপুকুর",
+        title: "মিঠাপুকুরে শীতকালীন সবজি চাষে বাম্পার ফলন, খুশি স্থানীয় কৃষকেরা",
+        excerpt: "অনুকূল আবহাওয়া ও আধুনিক চাষাবাদ পদ্ধতির কারণে চলতি মৌসুমে মিঠাপুকুরের বিভিন্ন ইউনিয়নে ফুলকপি, বাঁধাকপি ও টমেটোর ভালো ফলন হয়েছে।",
+        author: "নিজস্ব প্রতিবেদক, মিঠাপুকুর",
+        date: "২৯ ডিসেম্বর ২০২৬",
+        views: 1240,
+        bg: "linear-gradient(135deg, #065f46, #10b981)",
+        label: "প্রধান সংবাদ • মিঠাপুকুর",
+        body: [
+          "রংপুরের মিঠাপুকুর উপজেলায় চলতি শীত মৌসুমে সবজি চাষে উল্লেখযোগ্য সাফল্য পেয়েছেন স্থানীয় কৃষকেরা। অনুকূল আবহাওয়া, উন্নত বীজ এবং সময়মতো কৃষি অফিসের পরামর্শ পাওয়ায় ফলন গত বছরের তুলনায় ভালো হয়েছে।",
+          "পায়রাবন্দ, শঠিবাড়ী ও বলদীপুকুর এলাকার পাইকারি বাজারগুলোতে প্রতিদিন ভোর থেকেই কৃষকেরা টাটকা সবজি নিয়ে আসছেন। স্থানীয় চাহিদা মিটিয়ে এসব সবজি রাজধানী ঢাকাসহ দেশের বিভিন্ন জেলায় পাঠানো হচ্ছে।",
+          "উপজেলা কৃষি বিভাগ জানিয়েছে, কৃষকদের ন্যায্যমূল্য নিশ্চিত করতে এবং পরিবহন সহজ করতে নিয়মিত তদারকি করা হচ্ছে।"
+        ]
+      },
+      {
+        id: 2,
+        category: "রংপুর",
+        title: "রংপুর-ঢাকা মহাসড়কের চার লেন প্রকল্পে নির্মাণকাজে গতি বেড়েছে",
+        excerpt: "শীতের শুষ্ক মৌসুমে সড়কের বিভিন্ন অংশে কার্পেটিং ও সেতুর কাজ দ্রুত এগিয়ে চলছে বলে জানিয়েছে সংশ্লিষ্ট কর্তৃপক্ষ।",
+        author: "রংপুর ব্যুরো",
+        date: "২৮ ডিসেম্বর ২০২৬",
+        views: 980,
+        bg: "linear-gradient(135deg, #1e3a8a, #3b82f6)",
+        label: "রংপুর বিভাগ",
+        body: [
+          "উত্তরাঞ্চলের যোগাযোগ ব্যবস্থার উন্নয়নে গুরুত্বপূর্ণ রংপুর-ঢাকা মহাসড়ক চার লেনে উন্নীত করার কাজ দ্রুতগতিতে এগিয়ে চলছে।",
+          "সংশ্লিষ্ট প্রকৌশলীরা জানান, শুষ্ক মৌসুমের সুযোগ কাজে লাগিয়ে অসমাপ্ত অংশের পিচঢালাই ও সংযোগ সড়কের কাজ সম্পন্ন করা হচ্ছে।"
+        ]
+      },
+      {
+        id: 3,
+        category: "শিক্ষা",
+        title: "পায়রাবন্দে বেগম রোকেয়া স্মৃতিকেন্দ্রে পাঠাগার ও গবেষণা কার্যক্রম সম্প্রসারণের উদ্যোগ",
+        excerpt: "নারী জাগরণের অগ্রদূত বেগম রোকেয়ার জীবন ও সাহিত্য নিয়ে গবেষণার সুযোগ বাড়াতে নতুন বই ও ডিজিটাল আর্কাইভ যুক্ত করা হবে।",
+        author: "শিক্ষা ডেস্ক",
+        date: "২৮ ডিসেম্বর ২০২৬",
+        views: 870,
+        bg: "linear-gradient(135deg, #581c87, #a855f7)",
+        label: "শিক্ষা ও গবেষণা",
+        body: [
+          "বেগম রোকেয়ার জন্মস্থান পায়রাবন্দে অবস্থিত স্মৃতিকেন্দ্রের পাঠাগারকে আরও সমৃদ্ধ করার উদ্যোগ নেওয়া হয়েছে।",
+          "শিক্ষার্থী ও গবেষকদের সুবিধার্থে এখানে দুর্লভ গ্রন্থের ডিজিটাল কপি এবং নিয়মিত সেমিনার আয়োজনের পরিকল্পনা রয়েছে।"
+        ]
+      },
+      {
+        id: 4,
+        category: "কৃষি",
+        title: "হাঁড়িভাঙ্গা আমের বাগান পরিচর্যায় এখনই ব্যস্ত সময় পার করছেন চাষিরা",
+        excerpt: "আগামী মৌসুমে ভালো মুকুল ও ফলনের আশায় বাগান পরিষ্কার ও সার প্রয়োগে মনোযোগী হয়েছেন মিঠাপুকুরের আম চাষিরা।",
+        author: "কৃষি প্রতিবেদক",
+        date: "২৭ ডিসেম্বর ২০২৬",
+        views: 760,
+        bg: "linear-gradient(135deg, #b45309, #f59e0b)",
+        label: "কৃষি ও অর্থনীতি",
+        body: [
+          "জিআই পণ্য হিসেবে স্বীকৃত রংপুরের হাঁড়িভাঙ্গা আমের সবচেয়ে বড় বাগানগুলোর একটি বড় অংশ মিঠাপুকুরে অবস্থিত।",
+          "শীতের শেষে মুকুল আসার আগেই বাগানের আগাছা পরিষ্কার ও সঠিক মাত্রায় জৈব সার ব্যবহারের মাধ্যমে গাছগুলোকে প্রস্তুত করছেন চাষিরা।"
+        ]
+      },
+      {
+        id: 5,
+        category: "জাতীয়",
+        title: "শীতকালীন জনসচেতনতা: কুয়াশায় নিরাপদ যানবাহন চলাচলে বিশেষ নির্দেশনা",
+        excerpt: "ঘন কুয়াশায় দুর্ঘটনা এড়াতে ফগ লাইট ব্যবহার ও গতিসীমা মেনে চলার আহ্বান জানিয়েছে হাইওয়ে পুলিশ।",
+        author: "জাতীয় ডেস্ক",
+        date: "২৭ ডিসেম্বর ২০২৬",
+        views: 690,
+        bg: "linear-gradient(135deg, #334155, #64748b)",
+        label: "জাতীয় সংবাদ",
+        body: [
+          "উত্তরাঞ্চলসহ দেশের বিভিন্ন এলাকায় রাত ও ভোরে ঘন কুয়াশা পড়ছে। এতে সড়কে দৃষ্টিসীমা কমে যাওয়ায় দুর্ঘটনার ঝুঁকি বেড়েছে।",
+          "চালকদের ওভারটেকিং এড়িয়ে চলা, ফগ লাইট ব্যবহার করা এবং পর্যাপ্ত দূরত্ব বজায় রেখে গাড়ি চালানোর পরামর্শ দেওয়া হয়েছে।"
+        ]
+      },
+      {
+        id: 6,
+        category: "খেলাধুলা",
+        title: "মিঠাপুকুর উপজেলা পর্যায়ে আন্তঃস্কুল ক্রিকেট টুর্নামেন্টের ফাইনাল অনুষ্ঠিত",
+        excerpt: "টানটান উত্তেজনাপূর্ণ ফাইনালে স্থানীয় দর্শকদের উপস্থিতিতে জমজমাট খেলা উপহার দিয়েছে দুই স্কুলের কিশোর ক্রিকেটাররা।",
+        author: "ক্রীড়া প্রতিবেদক",
+        date: "২৬ ডিসেম্বর ২০২৬",
+        views: 540,
+        bg: "linear-gradient(135deg, #991b1b, #ef4444)",
+        label: "খেলাধুলা",
+        body: [
+          "উপজেলা স্টেডিয়ামে আয়োজিত আন্তঃস্কুল ক্রিকেট টুর্নামেন্টের ফাইনাল খেলায় শতাধিক দর্শক উপস্থিত ছিলেন।",
+          "খেলা শেষে বিজয়ী ও রানার্সআপ দলের হাতে পুরস্কার তুলে দেন অতিথিরা এবং নিয়মিত ক্রীড়া চর্চার গুরুত্ব তুলে ধরেন।"
+        ]
+      },
+      {
+        id: 7,
+        category: "বিনোদন",
+        title: "শীতের সন্ধ্যায় মিঠাপুকুরে লোকজ সংগীত ও সাংস্কৃতিক উৎসব",
+        excerpt: "ভাওয়াইয়া ও পল্লীগীতির সুরে মেতে উঠেছিলেন স্থানীয় সংস্কৃতিপ্রেমী মানুষজন।",
+        author: "সাংস্কৃতিক ডেস্ক",
+        date: "২৬ ডিসেম্বর ২০২৬",
+        views: 495,
+        bg: "linear-gradient(135deg, #0f766e, #14b8a6)",
+        label: "সংস্কৃতি ও বিনোদন",
+        body: [
+          "স্থানীয় সাংস্কৃতিক সংগঠনের উদ্যোগে আয়োজিত এই উৎসবে রংপুর অঞ্চলের ঐতিহ্যবাহী ভাওয়াইয়া গান পরিবেশন করেন শিল্পীরা।",
+          "তরুণ প্রজন্মের মাঝে লোকজ সংস্কৃতির চর্চা বাড়াতে প্রতি বছর এ ধরনের আয়োজন অব্যাহত রাখার ঘোষণা দেওয়া হয়েছে।"
+        ]
+      }
+    ];
+
+    let activeCategory = "all";
+    let searchQuery = "";
+
+    const leadContainer = document.getElementById("leadContainer");
+    const newsGrid = document.getElementById("newsGrid");
+    const popularList = document.getElementById("popularList");
+    const sectionTitle = document.getElementById("sectionTitle");
+
+    function formatDateBn() {
+      const now = new Date();
+      try {
+        document.getElementById("live-date").textContent = now.toLocaleDateString("bn-BD", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+      } catch (e) {}
+    }
+
+    function openArticle(article) {
+      const banner = document.getElementById("modalBanner");
+      banner.style.background = article.bg;
+      banner.textContent = article.label;
+      document.getElementById("modalCategory").textContent = article.category;
+      document.getElementById("modalTitle").textContent = article.title;
+      document.getElementById("modalMeta").textContent = article.author + " • " + article.date;
+      document.getElementById("modalBody").innerHTML = article.body.map(p => "<p>" + p + "</p>").join("");
+      document.getElementById("articleModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("articleModal").classList.remove("open");
+    }
+
+    function render() {
+      const filtered = articles.filter(a => {
+        const matchCat = activeCategory === "all" || a.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchSearch = !q || a.title.toLowerCase().includes(q) || a.excerpt.toLowerCase().includes(q) || a.category.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      let rest = filtered;
+      if (activeCategory === "all" && !searchQuery.trim() && filtered.length) {
+        const lead = filtered[0];
+        leadContainer.innerHTML = `
+          <article class="card lead-card" data-id="${lead.id}">
+            <div class="thumb" style="background:${lead.bg}">${lead.label}</div>
+            <div class="card-body">
+              <span class="badge">${lead.category}</span>
+              <h1 class="lead-title">${lead.title}</h1>
+              <p class="news-excerpt">${lead.excerpt}</p>
+              <div class="meta">${lead.author} • ${lead.date}</div>
+            </div>
+          </article>
+        `;
+        leadContainer.querySelector("article").addEventListener("click", () => openArticle(lead));
+        rest = filtered.slice(1);
+        sectionTitle.textContent = "সর্বশেষ ও নির্বাচিত সংবাদ";
+      } else {
+        leadContainer.innerHTML = "";
+        sectionTitle.textContent = searchQuery.trim()
+          ? 'অনুসন্ধান ফলাফল: "' + searchQuery.trim() + '"'
+          : "বিভাগ: " + activeCategory;
+      }
+
+      if (!rest.length) {
+        newsGrid.innerHTML = '<div class="widget" style="grid-column:1/-1;">কোনো সংবাদ পাওয়া যায়নি। অন্য কোনো কিওয়ার্ড বা বিভাগ চেষ্টা করুন।</div>';
+      } else {
+        newsGrid.innerHTML = rest.map(a => `
+          <article class="card news-card" data-id="${a.id}">
+            <div class="thumb" style="background:${a.bg}">${a.label}</div>
+            <div class="card-body">
+              <span class="badge">${a.category}</span>
+              <h3 class="news-title">${a.title}</h3>
+              <p class="news-excerpt">${a.excerpt}</p>
+              <div class="meta">${a.date}</div>
+            </div>
+          </article>
+        `).join("");
+
+        newsGrid.querySelectorAll("article").forEach(el => {
+          const item = articles.find(x => x.id === Number(el.dataset.id));
+          if (item) el.addEventListener("click", () => openArticle(item));
+        });
+      }
+
+      const popular = [...articles].sort((a, b) => b.views - a.views).slice(0, 4);
+      popularList.innerHTML = popular.map((a, i) => `
+        <div class="list-item" data-id="${a.id}">
+          <div class="list-title">${(i + 1).toLocaleString("bn-BD")}. ${a.title}</div>
+          <div class="meta">${a.category} • ${a.date}</div>
+        </div>
+      `).join("");
+      popularList.querySelectorAll(".list-item").forEach(el => {
+        const item = articles.find(x => x.id === Number(el.dataset.id));
+        if (item) el.addEventListener("click", () => openArticle(item));
+      });
+    }
+
+    document.querySelectorAll("#navLinks button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#navLinks button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.category;
+        searchQuery = "";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("navLinks").classList.remove("open");
+        render();
+      });
+    });
+
+    document.getElementById("searchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      searchQuery = document.getElementById("searchInput").value;
+      render();
+    });
+
+    document.getElementById("menuToggle").addEventListener("click", () => {
+      document.getElementById("navLinks").classList.toggle("open");
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeToggle").textContent =
+        document.body.classList.contains("dark") ? "লাইট মোড" : "ডার্ক মোড";
+    });
+
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("articleModal").addEventListener("click", e => {
+      if (e.target.id === "articleModal") closeModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    document.getElementById("newsletterForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const email = document.getElementById("newsletterEmail").value.trim();
+      if (email) {
+        document.getElementById("newsletterMsg").textContent = "ধন্যবাদ! আপনি সফলভাবে সাবস্ক্রাইব করেছেন।";
+        document.getElementById("newsletterForm").reset();
+      }
+    });
+
+    formatDateBn();
+    render();
+  </script>
+</body>
+</html>
