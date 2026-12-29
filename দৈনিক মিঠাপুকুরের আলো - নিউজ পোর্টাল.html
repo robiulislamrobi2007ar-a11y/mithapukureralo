@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>দৈনিক মিঠাপুকুরের আলো | সত্যের সন্ধানে, মিঠাপুকুর ও রংপুরের প্রাণকেন্দ্র থেকে</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri & Noto Serif Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                        serif: ['"Noto Serif Bengali"', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            red: '#B91C1C',
+                            darkRed: '#991B1B',
+                            green: '#15803D',
+                            darkGreen: '#14532D',
+                            navy: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ticker Animation */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee 38s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+        /* Hide scrollbar for category tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #article-modal, #article-modal * { visibility: visible; }
+            #article-modal { position: absolute; left: 0; top: 0; width: 100%; background: white; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Utility Bar -->
+    <div class="bg-emerald-950 text-slate-100 text-xs sm:text-sm border-b border-emerald-900">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span class="flex items-center gap-1.5 text-amber-300 font-medium">
+                    <i class="fa-solid fa-location-dot"></i> মিঠাপুকুর, রংপুর
+                </span>
+                <span class="text-emerald-700">|</span>
+                <span id="live-date-time" class="text-emerald-100">মঙ্গলবার, ২৯ ডিসেম্বর ২০২৬ | ১৪ পৌষ ১৪৩৩</span>
+            </div>
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="openPublishModal()" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-700 hover:bg-red-600 text-white font-semibold shadow-sm transition">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>সংবাদ প্রকাশ করুন</span>
+                </button>
+                <button id="bookmarks-btn" onclick="toggleBookmarksView()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-900 hover:bg-emerald-800 text-emerald-100 transition">
+                    <i class="fa-solid fa-bookmark text-amber-400"></i>
+                    <span class="hidden sm:inline">সংরক্ষিত</span> (<span id="bookmark-count">০</span>)
+                </button>
+                <button id="theme-toggle" onclick="toggleDarkMode()" aria-label="ডার্ক মোড পরিবর্তন" class="p-1.5 rounded-full bg-emerald-900 hover:bg-emerald-800 text-emerald-100 transition">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Newspaper Masthead Header -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-5 sm:py-6 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <!-- Left Editor Info (Desktop) -->
+            <div class="hidden lg:flex flex-col text-xs text-slate-600 dark:text-slate-400 border-l-4 border-emerald-700 pl-3">
+                <span class="font-bold text-slate-800 dark:text-slate-200 text-sm">সম্পাদক ও প্রকাশক: রবিউল ইসলাম রবি</span>
+                <span>পায়রাবন্দ, মিঠাপুকুর, রংপুর</span>
+                <span class="text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">অনলাইন সংস্করণ • ২৪ ঘণ্টা সংবাদ</span>
+            </div>
+
+            <!-- Masthead Logo & Emblem -->
+            <div class="text-center cursor-pointer select-none" onclick="resetFilters()">
+                <div class="inline-flex items-center gap-3">
+                    <!-- Custom Crimson & Forest Green Emblem -->
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-red-700 via-red-800 to-emerald-800 text-white flex flex-col items-center justify-center shadow-md border-2 border-emerald-600/30 relative overflow-hidden">
+                        <span class="text-2xl sm:text-3xl font-serif font-extrabold leading-none">মি</span>
+                        <span class="text-[9px] tracking-widest uppercase text-amber-200 font-bold mt-0.5">আলো</span>
+                    </div>
+                    <div class="text-left">
+                        <h1 class="text-2xl sm:text-4xl md:text-[42px] font-serif font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+                            দৈনিক <span class="text-red-700 dark:text-red-500">মিঠাপুকুরের</span> <span class="text-emerald-700 dark:text-emerald-500">আলো</span>
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium mt-1.5">
+                            সত্যের সন্ধানে, মিঠাপুকুর ও রংপুরের প্রাণকেন্দ্র থেকে
+                        </p>
+                    </div>
+                </div>
+                <!-- Mobile Editor Byline -->
+                <div class="lg:hidden mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    সম্পাদক ও প্রকাশক: <strong class="text-slate-700 dark:text-slate-300">রবিউল ইসলাম রবি</strong> • পায়রাবন্দ, মিঠাপুকুর, রংপুর
+                </div>
+            </div>
+
+            <!-- Search Input Box -->
+            <div class="w-full lg:w-72 relative">
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="খবর খুঁজুন (যেমন: পায়রাবন্দ, রানিপুকুর, পোল্ট্রি)..." 
+                    class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:bg-white dark:focus:bg-slate-900 transition"
+                >
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sticky Category Navigation Bar -->
+        <nav class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 flex items-center justify-between gap-2">
+                <ul id="category-tabs" class="flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto no-scrollbar py-2.5 text-sm sm:text-base font-medium">
+                    <!-- Tabs injected dynamically via JS -->
+                </ul>
+                <button onclick="openPublishModal()" class="hidden md:inline-flex flex-shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>+ সংবাদ প্রকাশ করুন</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Breaking News Ticker -->
+    <div class="bg-red-50 dark:bg-red-950/30 border-b border-red-200 dark:border-red-900/50">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex items-center overflow-hidden">
+            <div class="flex-shrink-0 flex items-center gap-2 bg-red-700 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-lg shadow-sm mr-3">
+                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                <span>ব্রেকিং নিউজ</span>
+            </div>
+            <div class="overflow-hidden relative flex-1">
+                <div id="breaking-ticker" class="animate-marquee flex items-center space-x-8 text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200">
+                    <!-- Breaking news headlines injected dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Active Filter / Search Status Bar -->
+        <div id="filter-status-bar" class="hidden mb-6 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-2 text-sm sm:text-base">
+                <i class="fa-solid fa-filter text-red-700"></i>
+                <span id="filter-status-text" class="font-semibold">ফলাফল দেখানো হচ্ছে</span>
+            </div>
+            <button onclick="resetFilters()" class="text-xs sm:text-sm font-semibold text-red-700 hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-rotate-left"></i> সব খবর দেখুন
+            </button>
+        </div>
+
+        <!-- Featured Hero Section (Shown on 'সব খবর' when no search is active) -->
+        <section id="hero-section" class="mb-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Lead Story (7 Columns) -->
+                <div id="hero-lead-card" class="lg:col-span-7"></div>
+
+                <!-- Secondary Top Stories (5 Columns) -->
+                <div class="lg:col-span-5 flex flex-col justify-between gap-4" id="hero-secondary-list"></div>
+            </div>
+        </section>
+
+        <!-- Main Grid + Sidebar Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left/Main Column: Categorized News Grid (8 Columns) -->
+            <div class="lg:col-span-8">
+                <div class="flex items-center justify-between mb-5 pb-2 border-b-2 border-slate-200 dark:border-slate-800">
+                    <h2 id="section-heading" class="text-xl sm:text-2xl font-serif font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                        <span class="w-1.5 h-6 bg-emerald-700 rounded-full"></span>
+                        <span>সর্বশেষ স্থানীয় ও জাতীয় সংবাদ</span>
+                    </h2>
+                    <span id="article-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"></span>
+                </div>
+
+                <!-- News Cards Grid -->
+                <div id="news-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden py-16 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl">
+                        <i class="fa-regular fa-newspaper"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200">কোনো সংবাদ পাওয়া যায়নি</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">আপনার অনুসন্ধানকৃত শব্দ বা নির্বাচিত বিভাগে এই মুহূর্তে কোনো খবর নেই।</p>
+                    <button onclick="resetFilters()" class="mt-4 px-5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition">
+                        সব খবরে ফিরে যান
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Sidebar Column (4 Columns) -->
+            <aside class="lg:col-span-4 space-y-8">
+                
+                <!-- Widget 1: Mithapukur & Rangpur Weather Widget -->
+                <div class="rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 text-white p-5 shadow-md border border-emerald-700/40">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full font-medium">আজকের আবহাওয়া</span>
+                            <h3 class="text-xl font-bold mt-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-amber-400"></i> মিঠাপুকুর, রংপুর
+                            </h3>
+                            <p class="text-xs text-emerald-100 mt-0.5">সকালে হালকা কুয়াশা ও রোদেলা দুপুর</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-4xl font-extrabold flex items-start justify-end">
+                                ১৯<span class="text-lg font-normal">°সে</span>
+                            </div>
+                            <span class="text-xs text-emerald-200">সর্বনিম্ন ১১° / সর্বোচ্চ ২২°</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/15 text-center text-xs">
+                        <div class="bg-white/10 rounded-xl p-2">
+                            <i class="fa-solid fa-droplet text-sky-300 mb-1"></i>
+                            <div class="text-emerald-100">আর্দ্রতা</div>
+                            <div class="font-bold text-sm">৬৮%</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-2">
+                            <i class="fa-solid fa-wind text-emerald-200 mb-1"></i>
+                            <div class="text-emerald-100">বাতাস</div>
+                            <div class="font-bold text-sm">৯ কিমি/ঘঃ</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-2">
+                            <i class="fa-solid fa-seedling text-amber-300 mb-1"></i>
+                            <div class="text-emerald-100">কৃষি আবহাওয়া</div>
+                            <div class="font-bold text-sm">অনুকূল</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Widget 2: Emergency Contacts (জরুরি যোগাযোগ - মিঠাপুকুর) -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+                        <h3 class="text-lg font-serif font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-phone-volume text-red-700"></i> জরুরি যোগাযোগ (মিঠাপুকুর)
+                        </h3>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300">২৪ ঘণ্টা</span>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                            <div>
+                                <div class="font-bold text-slate-800 dark:text-slate-200">মিঠাপুকুর থানা (ডিউটি অফিসার)</div>
+                                <div class="text-xs text-slate-500">আইনশৃঙ্খলা ও জরুরি পুলিশি সহায়তা</div>
+                            </div>
+                            <a href="tel:01320131823" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-phone mr-1"></i> কল করুন
+                            </a>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                            <div>
+                                <div class="font-bold text-slate-800 dark:text-slate-200">মিঠাপুকুর ফায়ার সার্ভিস</div>
+                                <div class="text-xs text-slate-500">অগ্নিনির্বাপণ ও উদ্ধার অভিযান</div>
+                            </div>
+                            <a href="tel:01730002494" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-fire-extinguisher mr-1"></i> কল করুন
+                            </a>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                            <div>
+                                <div class="font-bold text-slate-800 dark:text-slate-200">উপজেলা স্বাস্থ্য কমপ্লেক্স</div>
+                                <div class="text-xs text-slate-500">জরুরি চিকিৎসা ও অ্যাম্বুলেন্স সেবা</div>
+                            </div>
+                            <a href="tel:01730324778" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-truck-medical mr-1"></i> কল করুন
+                            </a>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                            <div>
+                                <div class="font-bold text-slate-800 dark:text-slate-200">জাতীয় জরুরি সেবা</div>
+                                <div class="text-xs text-slate-500">পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স</div>
+                            </div>
+                            <a href="tel:999" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                                ৯৯৯
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Widget 3: Most Read ("সর্বাধিক পঠিত") -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+                        <h3 class="text-lg font-serif font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-red-700"></i> সর্বাধিক পঠিত সংবাদ
+                        </h3>
+                        <span class="text-xs text-slate-400">শীর্ষ ৫</span>
+                    </div>
+                    <div id="most-read-list" class="space-y-4">
+                        <!-- Ranked items injected via JS -->
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 border-t-4 border-emerald-700 mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-700 to-emerald-700 text-white flex items-center justify-center font-serif font-extrabold text-xl">মি</span>
+                        <span class="text-xl sm:text-2xl font-serif font-bold text-white">দৈনিক মিঠাপুকুরের আলো</span>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                        সত্যের সন্ধানে, মিঠাপুকুর ও রংপুরের প্রাণকেন্দ্র থেকে প্রকাশিত নির্ভরযোগ্য অনলাইন সংবাদমাধ্যম। স্থানীয় উন্নয়ন, কৃষি, শিক্ষা ও জনদুর্ভোগের কথা তুলে ধরাই আমাদের অঙ্গীকার।
+                    </p>
+                    <div class="flex items-center space-x-3 mt-4">
+                        <button onclick="showToast('ফেসবুক পেজে যুক্ত হচ্ছেন')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-700 flex items-center justify-center text-white transition"><i class="fa-brands fa-facebook-f"></i></button>
+                        <button onclick="showToast('ইউটিউব চ্যানেলে যুক্ত হচ্ছেন')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-700 flex items-center justify-center text-white transition"><i class="fa-brands fa-youtube"></i></button>
+                        <button onclick="openPublishModal()" class="px-3.5 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                            + সংবাদ পাঠান
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-3">সংবাদ বিভাগসমূহ</h4>
+                    <div class="grid grid-cols-2 gap-2 text-sm text-slate-400">
+                        <button onclick="selectCategory('মিঠাপুকুর')" class="text-left hover:text-white transition">মিঠাপুকুর</button>
+                        <button onclick="selectCategory('রংপুর বিভাগ')" class="text-left hover:text-white transition">রংপুর বিভাগ</button>
+                        <button onclick="selectCategory('পায়রাবন্দ')" class="text-left hover:text-white transition">পায়রাবন্দ</button>
+                        <button onclick="selectCategory('জাতীয়')" class="text-left hover:text-white transition">জাতীয়</button>
+                        <button onclick="selectCategory('কৃষি ও পোল্ট্রি')" class="text-left hover:text-white transition">কৃষি ও পোল্ট্রি</button>
+                        <button onclick="selectCategory('খেলাধুলা')" class="text-left hover:text-white transition">খেলাধুলা</button>
+                        <button onclick="selectCategory('শিক্ষা ও সমাজ')" class="text-left hover:text-white transition">শিক্ষা ও সমাজ</button>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-3">সম্পাদকীয় ও কার্যালয়</h4>
+                    <p class="text-sm text-white font-semibold">সম্পাদক ও প্রকাশক: রবিউল ইসলাম রবি</p>
+                    <p class="text-sm text-slate-400 mt-1.5"><i class="fa-solid fa-location-dot text-emerald-500 mr-1.5"></i> পায়রাবন্দ, মিঠাপুকুর, রংপুর</p>
+                    <p class="text-sm text-slate-400 mt-1"><i class="fa-solid fa-envelope text-red-500 mr-1.5"></i> editor@mithapukureralo.example.com</p>
+                </div>
+            </div>
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+                <p>© ২০২৬ দৈনিক মিঠাপুকুরের আলো কর্তৃক সর্বস্বত্ব সংরক্ষিত।</p>
+                <p>সম্পাদক ও প্রকাশক: রবিউল ইসলাম রবি • পায়রাবন্দ, মিঠাপুকুর, রংপুর</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: নতুন সংবাদ প্রকাশ করুন (Publish News Modal) -->
+    <!-- ========================================== -->
+    <div id="publish-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-4 sm:my-8">
+            <div class="bg-gradient-to-r from-red-700 to-emerald-800 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-newspaper text-xl"></i>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-serif font-bold">নতুন সংবাদ প্রকাশ করুন</h2>
+                        <p class="text-xs text-emerald-100">দৈনিক মিঠাপুকুরের আলো — নিউজ ডেস্ক</p>
+                    </div>
+                </div>
+                <button onclick="closePublishModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="publish-form" onsubmit="handlePublishSubmit(event)" class="p-5 sm:p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">সংবাদের শিরোনাম <span class="text-red-600">*</span></label>
+                    <input type="text" id="pub-title" required placeholder="যেমন: রানিপুকুর বাজারে নতুন ড্রেনেজ ব্যবস্থার উদ্বোধন..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">বিভাগ নির্বাচন করুন <span class="text-red-600">*</span></label>
+                        <select id="pub-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                            <option value="মিঠাপুকুর">মিঠাপুকুর</option>
+                            <option value="রংপুর বিভাগ">রংপুর বিভাগ</option>
+                            <option value="পায়রাবন্দ">পায়রাবন্দ</option>
+                            <option value="কৃষি ও পোল্ট্রি">কৃষি ও পোল্ট্রি</option>
+                            <option value="শিক্ষা ও সমাজ">শিক্ষা ও সমাজ</option>
+                            <option value="জাতীয়">জাতীয়</option>
+                            <option value="খেলাধুলা">খেলাধুলা</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">সংবাদের স্থান</label>
+                        <input type="text" id="pub-location" value="মিঠাপুকুর, রংপুর" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">প্রতিবেদকের নাম</label>
+                        <input type="text" id="pub-author" value="রবিউল ইসলাম রবি" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">থিম ছবি বাছাই করুন</label>
+                        <select id="pub-preset-image" onchange="applyPresetImage(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                            <option value="https://placehold.co/900x520/14532d/f0fdf4?text=%E0%A6%AE%E0%A6%BF%E0%A6%A0%E0%A6%BE%E0%A6%AA%E0%A7%81%E0%A6%95%E0%A7%81%E0%A6%B0+%E0%A6%B8%E0%A6%82%E0%A6%AC%E0%A6%BE%E0%A6%A6">মিঠাপুকুর স্থানীয় সংবাদ</option>
+                            <option value="https://placehold.co/900x520/991b1b/fef2f2?text=%E0%A6%AA%E0%A6%BE%E0%A7%9F%E0%A6%B0%E0%A6%BE%E0%A6%AC%E0%A6%A8%E0%A7%8D%E0%A6%A6+%E0%A6%93+%E0%A6%B0%E0%A6%82%E0%A6%AA%E0%A7%81%E0%A6%B0">পায়রাবন্দ ও ঐতিহ্য</option>
+                            <option value="https://placehold.co/900x520/15803d/ecfdf5?text=%E0%A6%95%E0%A7%83%E0%A6%B7%E0%A6%BF+%E0%A6%93+%E0%A6%AA%E0%A7%8B%E0%A6%B2%E0%A7%8D%E0%A6%9F%E0%A7%8D%E0%A6%B0%E0%A6%BF+%E0%A6%96%E0%A6%BE%E0%A6%AE%E0%A6%BE%E0%A6%B0">কৃষি ও পোল্ট্রি খামার</option>
+                            <option value="https://placehold.co/900x520/1e3a8a/eff6ff?text=%E0%A6%B6%E0%A6%BF%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%BE+%E0%A6%93+%E0%A6%B8%E0%A6%AE%E0%A6%BE%E0%A6%9C%E0%A6%B8%E0%A7%87%E0%A6%AC%E0%A6%BE">শিক্ষা ও সমাজসেবা</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">কাস্টম ছবির লিংক (ঐচ্ছিক)</label>
+                    <input type="url" id="pub-image-url" placeholder="https://example.com/photo.jpg (ফাঁকা রাখলে উপরের থিম ছবি ব্যবহৃত হবে)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">বিস্তারিত সংবাদ <span class="text-red-600">*</span></label>
+                    <textarea id="pub-content" rows="5" required placeholder="সংবাদের বিস্তারিত বিবরণ লিখুন (নতুন অনুচ্ছেদের জন্য Enter চাপুন)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <label class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="pub-breaking" checked class="w-4 h-4 accent-red-700 rounded">
+                        <span>ব্রেকিং নিউজ টিকারে দেখান</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closePublishModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold hover:bg-slate-300 transition">
+                            বাতিল
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-md transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane"></i> প্রকাশ করুন
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: Full Article Reader Modal         -->
+    <!-- ========================================== -->
+    <div id="article-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-4 sm:my-8">
+            
+            <!-- Modal Sticky Toolbar -->
+            <div class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <span id="modal-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                    মিঠাপুকুর
+                </span>
+
+                <div class="flex items-center space-x-1.5 sm:space-x-2">
+                    <!-- Font Size Controls (অ- / অ+) -->
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700">
+                        <button onclick="changeModalFontSize(-1)" title="ফন্ট ছোট করুন" class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold hover:bg-white dark:hover:bg-slate-700 transition">
+                            অ-
+                        </button>
+                        <span class="text-slate-300 dark:text-slate-600 px-0.5">|</span>
+                        <button onclick="changeModalFontSize(1)" title="ফন্ট বড় করুন" class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold hover:bg-white dark:hover:bg-slate-700 transition">
+                            অ+
+                        </button>
+                    </div>
+
+                    <!-- Bookmark Button -->
+                    <button id="modal-bookmark-btn" onclick="toggleModalBookmark()" title="সংরক্ষণ করুন" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                        <i class="fa-regular fa-bookmark"></i>
+                    </button>
+
+                    <!-- Print Button -->
+                    <button onclick="window.print()" title="প্রিন্ট করুন" class="hidden sm:inline-flex p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                        <i class="fa-solid fa-print"></i>
+                    </button>
+
+                    <!-- Share / Copy Link Button -->
+                    <button onclick="shareCurrentArticle()" title="লিংক কপি করুন" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </button>
+
+                    <!-- Close Modal Button -->
+                    <button onclick="closeArticleModal()" title="বন্ধ করুন" class="p-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white transition ml-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body Content -->
+            <div class="p-5 sm:p-8">
+                <h1 id="modal-title" class="text-2xl sm:text-3xl md:text-4xl font-serif font-extrabold text-slate-900 dark:text-white leading-snug"></h1>
+                
+                <!-- Author & Publish Meta -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pb-5 border-b border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center font-bold text-emerald-800 dark:text-emerald-300">
+                            <i class="fa-solid fa-pen-nib"></i>
+                        </div>
+                        <div>
+                            <div id="modal-author" class="font-bold text-slate-800 dark:text-slate-200"></div>
+                            <div id="modal-time" class="text-xs"></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+                        <i class="fa-regular fa-clock text-red-700"></i>
+                        <span id="modal-read-time">পাঠের সময়: ৩ মিনিট</span>
+                    </div>
+                </div>
+
+                <!-- Feature Visual / Image -->
+                <div class="my-6 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <img id="modal-image" src="" alt="সংবাদের ছবি" onerror="this.src='https://placehold.co/900x520/14532d/f0fdf4?text=%E0%A6%A6%E0%A7%88%E0%A6%A8%E0%A6%BF%E0%A6%95+%E0%A6%AE%E0%A6%BF%E0%A6%A0%E0%A6%BE%E0%A6%AA%E0%A7%81%E0%A6%95%E0%A7%81%E0%A6%B0%E0%A7%87%E0%A6%B0+%E0%A6%86%E0%A6%B2%E0%A7%8B'" class="w-full h-56 sm:h-80 object-cover">
+                    <p id="modal-caption" class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700"></p>
+                </div>
+
+                <!-- Full Article Paragraphs -->
+                <div id="modal-content" class="space-y-4 text-slate-800 dark:text-slate-200 leading-relaxed text-base sm:text-lg">
+                    <!-- Dynamic paragraphs -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ==========================================
+        // ১. সংবাদ বিভাগ ও প্রাথমিক ডেটা (Mithapukur & Rangpur News)
+        // ==========================================
+        const CATEGORIES = [
+            "সব খবর",
+            "মিঠাপুকুর",
+            "রংপুর বিভাগ",
+            "পায়রাবন্দ",
+            "জাতীয়",
+            "কৃষি ও পোল্ট্রি",
+            "খেলাধুলা",
+            "শিক্ষা ও সমাজ"
+        ];
+
+        const DEFAULT_NEWS_ARTICLES = [
+            {
+                id: 101,
+                title: "পায়রাবন্দে বেগম রোকেয়া স্মৃতি কেন্দ্রের আধুনিকায়ন ও পর্যটন সম্ভাবনা বৃদ্ধি নিয়ে বিশেষ উদ্যোগ",
+                summary: "বাংলার নারী জাগরণের অগ্রদূত বেগম রোকেয়া সাখাওয়াত হোসেনের জন্মভূমি মিঠাপুকুরের পায়রাবন্দে দেশি-বিদেশি পর্যটক ও গবেষকদের আকৃষ্ট করতে নতুন অবকাঠামো ও সংগ্রহশালা সমৃদ্ধ করার পরিকল্পনা নেওয়া হয়েছে।",
+                category: "পায়রাবন্দ",
+                location: "পায়রাবন্দ, মিঠাপুকুর",
+                author: "রবিউল ইসলাম রবি, সম্পাদক",
+                timestamp: "২০ মিনিট আগে",
+                readTime: "৪ মিনিট",
+                isLead: true,
+                isSecondary: false,
+                isBreaking: true,
+                isCustom: false,
+                views: 9420,
+                image: "https://placehold.co/900x520/991b1b/fef2f2?text=%E0%A6%AA%E0%A6%BE%E0%A7%9F%E0%A6%B0%E0%A6%BE%E0%A6%AC%E0%A6%A8%E0%A7%8D%E0%A6%A6+%E0%A6%AC%E0%A7%87%E0%A6%97%E0%A6%AE+%E0%A6%B0%E0%A7%8B%E0%A6%95%E0%A7%87%E0%A7%9F%E0%A6%BE+%E0%A6%B8%E0%A7%8D%E0%A6%AE%E0%A7%83%E0%A6%A4%E0%A6%BF+%E0%A6%95%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A7%8D%E0%A6%B0",
+                caption: "মিঠাপুকুরের পায়রাবন্দে অবস্থিত বেগম রোকেয়া স্মৃতি কেন্দ্র প্রাঙ্গণ। ছবি: দৈনিক মিঠাপুকুরের আলো",
+                content: [
+                    "রংপুরের মিঠাপুকুর উপজেলার ঐতিহ্যবাহী পায়রাবন্দ গ্রামে অবস্থিত বেগম রোকেয়া স্মৃতি কেন্দ্রকে ঘিরে নতুন করে পর্যটন ও সাংস্কৃতিক বিকাশের সম্ভাবনা তৈরি হয়েছে। প্রতিদিন দেশের বিভিন্ন প্রান্ত থেকে শিক্ষার্থী, গবেষক ও দর্শনার্থীরা মহীয়সী এই নারীর স্মৃতিবিজড়িত ভিটেমাটি দেখতে ভিড় জমাচ্ছেন।",
+                    "স্থানীয় সচেতন নাগরিক ও সংস্কৃতিকর্মীরা জানান, স্মৃতি কেন্দ্রের গ্রন্থাগারটি আরও সমৃদ্ধ করা, দর্শনার্থীদের বিশ্রামের সুব্যবস্থা এবং সংযোগ সড়কগুলোর আলোকসজ্জা বাড়ানো হলে পায়রাবন্দ উত্তরবঙ্গের অন্যতম প্রধান পর্যটন কেন্দ্রে পরিণত হবে।",
+                    "উপজেলা প্রশাসন সূত্রে জানা গেছে, পায়রাবন্দের ঐতিহ্য সংরক্ষণ এবং পর্যটকদের নিরাপত্তা ও সুযোগ-সুবিধা বৃদ্ধির লক্ষ্যে একটি সমন্বিত উন্নয়ন প্রস্তাবনা সংশ্লিষ্ট মন্ত্রণালয়ে পাঠানো হয়েছে।"
+                ]
+            },
+            {
+                id: 102,
+                title: "রানিপুকুর ও বলদিপুকুর বাজার এলাকায় গ্রামীণ সড়ক সংস্কার কাজ শুরু, এলাকাবাসীর স্বস্তি",
+                summary: "দীর্ঘদিনের ভোগান্তির পর রানিপুকুর ও বলদিপুকুর সংযোগ সড়কের কার্পেটিং ও ড্রেনেজ সংস্কার কাজ শুরু হওয়ায় খুশি স্থানীয় ব্যবসায়ী, শিক্ষার্থী ও সাধারণ মানুষ।",
+                category: "মিঠাপুকুর",
+                location: "রানিপুকুর, মিঠাপুকুর",
+                author: "রবিউল ইসলাম রবি",
+                timestamp: "৪৫ মিনিট আগে",
+                readTime: "৩ মিনিট",
+                isLead: false,
+                isSecondary: true,
+                isBreaking: true,
+                isCustom: false,
+                views: 8150,
+                image: "https://placehold.co/800x480/14532d/f0fdf4?text=%E0%A6%B0%E0%A6%BE%E0%A6%A8%E0%A6%BF%E0%A6%AA%E0%A7%81%E0%A6%95%E0%A7%81%E0%A6%B0+%E0%A6%B8%E0%A7%9C%E0%A6%95+%E0%A6%B8%E0%A6%82%E0%A6%B8%E0%A7%8D%E0%A6%95%E0%A6%BE%E0%A6%B0",
+                caption: "মিঠাপুকুরের রানিপুকুর এলাকায় গ্রামীণ সড়ক সংস্কার কাজের দৃশ্য।",
+                content: [
+                    "মিঠাপুকুর উপজেলার গুরুত্বপূর্ণ বাণিজ্যিক ও জনবহুল এলাকা রানিপুকুর থেকে বলদিপুকুর বাজার পর্যন্ত গ্রামীণ পাকা সড়কের সংস্কার কাজ পুরোদমে শুরু হয়েছে। দীর্ঘদিন ধরে সড়কটির বিভিন্ন স্থানে খানাখন্দ তৈরি হওয়ায় অটোরিকশা, ভ্যান ও কৃষিপণ্যবাহী যানবাহন চলাচলে চরম দুর্ভোগ পোহাতে হতো।",
+                    "স্থানীয় বাসিন্দারা জানান, বিশেষ করে স্কুল-কলেজগামী শিক্ষার্থী এবং রোগীদের উপজেলা স্বাস্থ্য কমপ্লেক্সে নিয়ে যেতে এ সড়কটি অত্যন্ত গুরুত্বপূর্ণ। সংস্কার কাজ শুরু হওয়ায় এলাকাবাসীর মাঝে ব্যাপক স্বস্তি ফিরে এসেছে।",
+                    "সংশ্লিষ্ট ঠিকাদারি প্রতিষ্ঠান জানিয়েছে, কাজের গুণগত মান বজায় রেখে আগামী এক মাসের মধ্যেই পুরো সড়কের কার্পেটিং সম্পন্ন করা হবে।"
+                ]
+            },
+            {
+                id: 103,
+                title: "শীত মৌসুমে মিঠাপুকুরে পোল্ট্রি খামারিদের বাড়তি সতর্কতা ও প্রাণিসম্পদ অফিসের পরামর্শ",
+                summary: "তাপমাত্রা কমে যাওয়ায় ব্রয়লার ও লেয়ার মুরগির খামারে শীতজনিত রোগ প্রতিরোধে সঠিক তাপমাত্রা নিয়ন্ত্রণ ও টিকাদান নিশ্চিত করার পরামর্শ দিয়েছেন বিশেষজ্ঞরা।",
+                category: "কৃষি ও পোল্ট্রি",
+                location: "মিঠাপুকুর, রংপুর",
+                author: "কৃষি ও খামার ডেস্ক",
+                timestamp: "১ ঘণ্টা আগে",
+                readTime: "৪ মিনিট",
+                isLead: false,
+                isSecondary: true,
+                isBreaking: true,
+                isCustom: false,
+                views: 7640,
+                image: "https://placehold.co/800x480/15803d/ecfdf5?text=%E0%A6%AE%E0%A6%BF%E0%A6%A0%E0%A6%BE%E0%A6%AA%E0%A7%81%E0%A6%95%E0%A7%81%E0%A6%B0+%E0%A6%AA%E0%A7%8B%E0%A6%B2%E0%A7%8D%E0%A6%9F%E0%A7%8D%E0%A6%B0%E0%A6%BF+%E0%A6%96%E0%A6%BE%E0%A6%AE%E0%A6%BE%E0%A6%B0",
+                caption: "মিঠাপুকুরের একটি আধুনিক পোল্ট্রি খামারে শীতকালীন ব্যবস্থাপনা।",
+                content: [
+                    "রংপুরের মিঠাপুকুর উপজেলার বিভিন্ন ইউনিয়নে কয়েক হাজার ছোট-বড় পোল্ট্রি খামার গড়ে উঠেছে। পৌষের তীব্র শীত ও ঘন কুয়াশায় মুরগির বাচ্চা ও বড় মুরগি সুস্থ রাখতে খামারিরা এখন বাড়তি সতর্কতা অবলম্বন করছেন।",
+                    "মিঠাপুকুর উপজেলা প্রাণিসম্পদ দপ্তরের কর্মকর্তারা খামারিদের উদ্দেশ্যে জানান, শীতকালে খামারের চারপাশে চট বা পলিথিনের পর্দা এমনভাবে দিতে হবে যাতে বাতাস চলাচলের সামান্য সুযোগ থাকে এবং ভেতরে অ্যামোনিয়া গ্যাস জমে না থাকে। এছাড়া ব্রুডিং পর্যায়ে প্রয়োজনীয় তাপমাত্রা বজায় রাখা ও কুসুম গরম পানি সরবরাহ করা জরুরি।",
+                    "খামারিরা জানান, খাদ্যের দাম কিছুটা বেশি থাকলেও শীতকালীন রোগবালাই নিয়ন্ত্রণে রাখতে পারলে চলতি মৌসুমে ভালো লাভের আশা করছেন তারা।"
+                ]
+            },
+            {
+                id: 104,
+                title: "রংপুর অঞ্চলে বোরো ধানের বীজতলা তৈরিতে ব্যস্ত সময় পার করছেন কৃষকরা",
+                summary: "শীত ও কুয়াশা উপেক্ষা করে মিঠাপুকুরসহ রংপুরের আট উপজেলায় বোরো মৌসুমের আদর্শ বীজতলা পরিচর্যায় মাঠে নেমেছেন চাষিরা।",
+                category: "রংপুর বিভাগ",
+                location: "রংপুর",
+                author: "রংপুর ব্যুরো",
+                timestamp: "২ ঘণ্টা আগে",
+                readTime: "৩ মিনিট",
+                isLead: false,
+                isSecondary: true,
+                isBreaking: false,
+                isCustom: false,
+                views: 6320,
+                image: "https://placehold.co/800x480/065f46/ecfdf5?text=%E0%A6%AC%E0%A7%8B%E0%A6%B0%E0%A7%8B+%E0%A6%A7%E0%A6%BE%E0%A6%A8%E0%A7%87%E0%A6%B0+%E0%A6%AC%E0%A7%80%E0%A6%9C%E0%A6%A4%E0%A6%B2%E0%A6%BE",
+                caption: "সকালে কুয়াশার মধ্যে বোরো বীজতলা পরিচর্যা করছেন রংপুরের কৃষকরা।",
+                content: [
+                    "আমন ধান ঘরে তোলার পরপরই রংপুর অঞ্চলের কৃষকরা এখন পুরোদমে বোরো ধানের বীজতলা তৈরি ও পরিচর্যায় ব্যস্ত সময় পার করছেন। মিঠাপুকুর, পীরগঞ্জ, বদরগঞ্জ ও গঙ্গাচড়া উপজেলার বিস্তীর্ণ ফসলের মাঠে সবুজ বীজতলার সমারোহ দেখা যাচ্ছে।",
+                    "কৃষি সম্প্রসারণ অধিদপ্তর জানায়, শৈত্যপ্রবাহে কোল্ড ইনজুরি থেকে চারা রক্ষা করতে রাতে পলিথিন দিয়ে বীজতলা ঢেকে রাখা এবং সকালে শিশির ঝরিয়ে দেওয়ার পরামর্শ দেওয়া হচ্ছে।",
+                    "আবহাওয়া অনুকূলে থাকলে আগামী মাসের মাঝামাঝি সময় থেকেই মূল জমিতে বোরো ধানের চারা রোপণ শুরু হবে।"
+                ]
+            },
+            {
+                id: 105,
+                title: "মিঠাপুকুরে স্বেচ্ছাসেবী যুব সংগঠনের উদ্যোগে বিনামূল্যে রক্তের গ্রুপ নির্ণয় ও শীতবস্ত্র বিতরণ",
+                summary: "উপজেলার অসহায় ও দুস্থ শীতার্ত মানুষের মাঝে কম্বল বিতরণ এবং তরুণদের মাঝে রক্তদানে সচেতনতা বাড়াতে দিনব্যাপী ক্যাম্পেইন অনুষ্ঠিত হয়েছে।",
+                category: "শিক্ষা ও সমাজ",
+                location: "মিঠাপুকুর সদর",
+                author: "নিজস্ব প্রতিবেদক, মিঠাপুকুর",
+                timestamp: "৩ ঘণ্টা আগে",
+                readTime: "৩ মিনিট",
+                isLead: false,
+                isSecondary: false,
+                isBreaking: false,
+                isCustom: false,
+                views: 5890,
+                image: "https://placehold.co/800x480/1e3a8a/eff6ff?text=%E0%A6%B8%E0%A7%8D%E0%A6%AC%E0%A7%87%E0%A6%9A%E0%A7%8D%E0%A6%9B%E0%A6%BE%E0%A6%B8%E0%A7%87%E0%A6%AC%E0%A7%80+%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AF%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%AE",
+                caption: "মিঠাপুকুরে স্বেচ্ছাসেবী তরুণদের উদ্যোগে শীতবস্ত্র বিতরণ অনুষ্ঠান।",
+                content: [
+                    "মানবিক মূল্যবোধ ও সামাজিক দায়বদ্ধতা থেকে মিঠাপুকুরের একদল উদ্যমী তরুণের স্বেচ্ছাসেবী সংগঠনের উদ্যোগে দিনব্যাপী বিনামূল্যে রক্তের গ্রুপ নির্ণয় ও অসহায় মানুষের মাঝে শীতবস্ত্র বিতরণ করা হয়েছে।",
+                    "সকাল ৯টা থেকে বিকেল ৪টা পর্যন্ত চলা এই কর্মসূচিতে প্রায় তিন শতাধিক শিক্ষার্থী ও সাধারণ মানুষ নিজেদের রক্তের গ্রুপ পরীক্ষা করান। বিকেলে স্থানীয় গণ্যমান্য ব্যক্তিদের উপস্থিতিতে দুই শতাধিক শীতার্ত পরিবারের হাতে কম্বল তুলে দেওয়া হয়।",
+                    "আয়োজকরা জানান, জরুরি মুহূর্তে মুমূর্ষু রোগীদের রক্তের জোগান নিশ্চিত করতে তারা উপজেলাজুড়ে একটি ডিজিটাল ব্লাড ডোনার ডাটাবেজ তৈরি করছেন।"
+                ]
+            },
+            {
+                id: 106,
+                title: "রংপুর-ঢাকা মহাসড়কের মিঠাপুকুর অংশে কুয়াশায় নিরাপদ যান চলাচলে হাইওয়ে পুলিশের বিশেষ তদারকি",
+                summary: "ঘন কুয়াশায় দুর্ঘটনা এড়াতে ফগলাইট ব্যবহার ও নির্ধারিত গতিসীমা মেনে চলার জন্য চালকদের সচেতন করছে বড়দরগাহ হাইওয়ে পুলিশ।",
+                category: "মিঠাপুকুর",
+                location: "বড়দরগাহ, মিঠাপুকুর",
+                author: "রবিউল ইসলাম রবি",
+                timestamp: "৪ ঘণ্টা আগে",
+                readTime: "৩ মিনিট",
+                isLead: false,
+                isSecondary: false,
+                isBreaking: false,
+                isCustom: false,
+                views: 5120,
+                image: "https://placehold.co/800x480/334155/f8fafc?text=%E0%A6%B0%E0%A6%82%E0%A6%AA%E0%A7%81%E0%A6%B0-%E0%A6%A2%E0%A6%BE%E0%A6%95%E0%A6%BE+%E0%A6%AE%E0%A6%B9%E0%A6%BE%E0%A6%B8%E0%A7%9C%E0%A6%95",
+                caption: "মিঠাপুকুরের বড়দরগাহ এলাকায় মহাসড়কে যান চলাচলের দৃশ্য।",
+                content: [
+                    "শীতের রাতে ও ভোরে ঘন কুয়াশার কারণে রংপুর-ঢাকা মহাসড়কের মিঠাপুকুর অংশে দৃশ্যমানতা কমে যাওয়ায় সড়ক দুর্ঘটনা রোধে বিশেষ সতর্কতামূলক অভিযান পরিচালনা করছে হাইওয়ে পুলিশ।",
+                    "বড়দরগাহ হাইওয়ে থানার পক্ষ থেকে দূরপাল্লার বাস ও পণ্যবাহী ট্রাক চালকদের ফগলাইট সচল রাখা, ওভারটেকিং পরিহার করা এবং ধীরগতিতে গাড়ি চালানোর নির্দেশনা দেওয়া হচ্ছে।",
+                    "স্থানীয় সচেতন মহল হাইওয়ে পুলিশের এই উদ্যোগকে স্বাগত জানিয়ে মহাসড়কের বাজার এলাকাগুলোতে স্পিড ব্রেকার ও পর্যাপ্ত সাইনবোর্ড স্থাপনের দাবি জানিয়েছেন।"
+                ]
+            },
+            {
+                id: 107,
+                title: "জাতীয় পর্যায়ে ডিজিটাল ভূমি সেবা ও ই-নামজারি কার্যক্রমে নতুন গতি",
+                summary: "সাধারণ নাগরিকদের হয়রানি কমাতে অনলাইন ভূমি সেবায় যুক্ত হয়েছে স্বয়ংক্রিয় খতিয়ান যাচাই ও দ্রুত নিষ্পত্তি সুবিধা।",
+                category: "জাতীয়",
+                location: "ঢাকা",
+                author: "জাতীয় ডেস্ক",
+                timestamp: "৫ ঘণ্টা আগে",
+                readTime: "৩ মিনিট",
+                isLead: false,
+                isSecondary: false,
+                isBreaking: false,
+                isCustom: false,
+                views: 4210,
+                image: "https://placehold.co/800x480/0f172a/f8fafc?text=%E0%A6%A1%E0%A6%BF%E0%A6%9C%E0%A6%BF%E0%A6%9F%E0%A6%BE%E0%A6%B2+%E0%A6%AD%E0%A7%82%E0%A6%AE%E0%A6%BF+%E0%A6%B8%E0%A7%87%E0%A6%AC%E0%A6%BE",
+                caption: "অনলাইন ভূমি সেবা কেন্দ্রের প্রতীকী ছবি।",
+                content: [
+                    "দেশের প্রান্তিক পর্যায়ের মানুষের হাতের নাগালে ভূমি সেবা পৌঁছে দিতে ই-নামজারি ও অনলাইন ভূমি উন্নয়ন কর পরিশোধ ব্যবস্থা আরও সহজতর করা হয়েছে। ভূমি মন্ত্রণালয়ের সর্বশেষ নির্দেশনায় নির্ধারিত সময়ের মধ্যে আবেদন নিষ্পত্তির ওপর জোর দেওয়া হয়েছে।",
+                    "এর ফলে ইউনিয়ন ডিজিটাল সেন্টার কিংবা ঘরে বসেই নাগরিকরা জমি সংক্রান্ত অধিকাংশ সেবা গ্রহণ করতে পারছেন।"
+                ]
+            },
+            {
+                id: 108,
+                title: "মিঠাপুকুর উপজেলা আন্তঃইউনিয়ন ফুটবল টুর্নামেন্টের ফাইনাল অনুষ্ঠিত, দর্শকদের উপচে পড়া ভিড়",
+                summary: "টানটান উত্তেজনাপূর্ণ ফাইনালে টাইব্রেকারে জয় পেয়ে চ্যাম্পিয়ন হওয়ার গৌরব অর্জন করেছে রানিপুকুর একাদশ।",
+                category: "খেলাধুলা",
+                location: "মিঠাপুকুর স্টেডিয়াম",
+                author: "ক্রীড়া প্রতিবেদক",
+                timestamp: "৬ ঘণ্টা আগে",
+                readTime: "৩ মিনিট",
+                isLead: false,
+                isSecondary: false,
+                isBreaking: false,
+                isCustom: false,
+                views: 6780,
+                image: "https://placehold.co/800x480/166534/f0fdf4?text=%E0%A6%AE%E0%A6%BF%E0%A6%A0%E0%A6%BE%E0%A6%AA%E0%A7%81%E0%A6%95%E0%A7%81%E0%A6%B0+%E0%A6%AB%E0%A7%81%E0%A6%9F%E0%A6%AC%E0%A6%B2+%E0%A6%9F%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%A8%E0%A6%BE%E0%A6%AE%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F",
+                caption: "ফাইনাল খেলা শেষে চ্যাম্পিয়ন দলের হাতে ট্রফি তুলে দিচ্ছেন অতিথিরা।",
+                content: [
+                    "হাজারো ফুটবলপ্রেমী দর্শকের উপস্থিতিতে উৎসবমুখর পরিবেশে সম্পন্ন হলো মিঠাপুকুর উপজেলা আন্তঃইউনিয়ন গোল্ডকাপ ফুটবল টুর্নামেন্টের ফাইনাল ম্যাচ। নির্ধারিত সময়ে ১-১ গোলে সমতা থাকায় খেলা গড়ায় টাইব্রেকারে।",
+                    "টাইব্রেকারে ৪-৩ গোলের ব্যবধানে জয়লাভ করে শিরোপা জিতে নেয় রানিপুকুর একাদশ। খেলা শেষে বিজয়ী ও রানার্সআপ দলের হাতে পুরস্কার তুলে দেন স্থানীয় গণ্যমান্য ব্যক্তিবর্গ।"
+                ]
+            }
+        ];
+
+        // ==========================================
+        // ২. অ্যাপ্লিকেশন স্টেট (Application State)
+        // ==========================================
+        let customArticles = JSON.parse(localStorage.getItem('mithapukur_alo_custom_news') || '[]');
+        let allArticles = [...customArticles, ...DEFAULT_NEWS_ARTICLES];
+        let activeCategory = "সব খবর";
+        let searchQuery = "";
+        let showBookmarksOnly = false;
+        let bookmarkedIds = JSON.parse(localStorage.getItem('mithapukur_alo_bookmarks') || '[]');
+        let currentModalArticleId = null;
+        let modalFontStep = 0;
+
+        // ==========================================
+        // ৩. ইনিশিয়ালাইজেশন (Initialization)
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderCategoryTabs();
+            renderBreakingTicker();
+            renderMostRead();
+            updateBookmarkCount();
+            renderPortalContent();
+
+            // Live search listener
+            const searchInput = document.getElementById('search-input');
+            const clearSearchBtn = document.getElementById('clear-search');
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                showBookmarksOnly = false;
+                if (searchQuery.length > 0) {
+                    clearSearchBtn.classList.remove('hidden');
+                } else {
+                    clearSearchBtn.classList.add('hidden');
+                }
+                renderPortalContent();
+            });
+
+            // Close modals on Escape key or backdrop click
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeArticleModal();
+                    closePublishModal();
+                }
+            });
+            document.getElementById('article-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'article-modal') closeArticleModal();
+            });
+            document.getElementById('publish-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'publish-modal') closePublishModal();
+            });
+        });
+
+        // ==========================================
+        // ৪. থিম এবং ইউটিলিটি ফাংশন
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('mithapukur_alo_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400';
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('mithapukur_alo_theme', 'light');
+                icon.className = 'fa-solid fa-moon';
+                showToast('লাইট মোড চালু হয়েছে');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('mithapukur_alo_theme', 'dark');
+                icon.className = 'fa-solid fa-sun text-amber-400';
+                showToast('ডার্ক মোড চালু হয়েছে');
+            }
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-emerald-700/50 flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function toBengaliNumber(num) {
+            const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(num).replace(/\d/g, d => bnDigits[d]);
+        }
+
+        // ==========================================
+        // ৫. নতুন সংবাদ প্রকাশ ও মুছে ফেলার লজিক (Publish Feature)
+        // ==========================================
+        function openPublishModal() {
+            document.getElementById('publish-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePublishModal() {
+            document.getElementById('publish-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function applyPresetImage(val) {
+            document.getElementById('pub-image-url').value = '';
+        }
+
+        function handlePublishSubmit(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('pub-title').value.trim();
+            const category = document.getElementById('pub-category').value;
+            const location = document.getElementById('pub-location').value.trim() || "মিঠাপুকুর, রংপুর";
+            const author = document.getElementById('pub-author').value.trim() || "রবিউল ইসলাম রবি";
+            const customImg = document.getElementById('pub-image-url').value.trim();
+            const presetImg = document.getElementById('pub-preset-image').value;
+            const rawContent = document.getElementById('pub-content').value.trim();
+            const isBreaking = document.getElementById('pub-breaking').checked;
+
+            if (!title || !rawContent) return;
+
+            const paragraphs = rawContent.split(/\n+/).filter(p => p.trim().length > 0);
+            const summary = paragraphs[0].length > 160 ? paragraphs[0].substring(0, 157) + '...' : paragraphs[0];
+
+            const newArticle = {
+                id: Date.now(),
+                title: title,
+                summary: summary,
+                category: category,
+                location: location,
+                author: `${author} (${location})`,
+                timestamp: "এইমাত্র প্রকাশিত",
+                readTime: "৩ মিনিট",
+                isLead: false,
+                isSecondary: false,
+                isBreaking: isBreaking,
+                isCustom: true,
+                views: 1,
+                image: customImg || presetImg,
+                caption: `${title} — ছবি: দৈনিক মিঠাপুকুরের আলো`,
+                content: paragraphs
+            };
+
+            customArticles.unshift(newArticle);
+            localStorage.setItem('mithapukur_alo_custom_news', JSON.stringify(customArticles));
+            allArticles = [...customArticles, ...DEFAULT_NEWS_ARTICLES];
+
+            document.getElementById('publish-form').reset();
+            document.getElementById('pub-location').value = "মিঠাপুকুর, রংপুর";
+            document.getElementById('pub-author').value = "রবিউল ইসলাম রবি";
+
+            closePublishModal();
+            resetFilters();
+            renderBreakingTicker();
+            renderMostRead();
+            showToast('অভিনন্দন! আপনার সংবাদটি পোর্টালে প্রকাশিত হয়েছে।');
+        }
+
+        function deleteCustomArticle(event, articleId) {
+            event.stopPropagation();
+            customArticles = customArticles.filter(a => a.id !== articleId);
+            localStorage.setItem('mithapukur_alo_custom_news', JSON.stringify(customArticles));
+            allArticles = [...customArticles, ...DEFAULT_NEWS_ARTICLES];
+
+            renderBreakingTicker();
+            renderMostRead();
+            renderPortalContent();
+            showToast('প্রকাশিত সংবাদটি মুছে ফেলা হয়েছে');
+        }
+
+        // ==========================================
+        // ৬. নেভিগেশন ও ব্রেকিং নিউজ টিকার
+        // ==========================================
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = !showBookmarksOnly && activeCategory === cat;
+                return `
+                    <li class="flex-shrink-0">
+                        <button 
+                            onclick="selectCategory('${cat}')" 
+                            class="px-3.5 py-1.5 rounded-xl transition whitespace-nowrap ${
+                                isActive 
+                                ? 'bg-red-700 text-white font-bold shadow-sm' 
+                                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }">
+                            ${cat}
+                        </button>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        function renderBreakingTicker() {
+            const breakingItems = allArticles.filter(a => a.isBreaking);
+            const ticker = document.getElementById('breaking-ticker');
+            const loopItems = [...breakingItems, ...breakingItems];
+            ticker.innerHTML = loopItems.map(item => `
+                <button onclick="openArticleModal(${item.id})" class="inline-flex items-center gap-2 hover:text-red-700 transition text-left">
+                    <span class="text-red-700 font-bold">◆</span>
+                    <span>${item.title}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectCategory(category) {
+            activeCategory = category;
+            showBookmarksOnly = false;
+            renderCategoryTabs();
+            renderPortalContent();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function clearSearch() {
+            searchQuery = "";
+            document.getElementById('search-input').value = "";
+            document.getElementById('clear-search').classList.add('hidden');
+            renderPortalContent();
+        }
+
+        function resetFilters() {
+            activeCategory = "সব খবর";
+            searchQuery = "";
+            showBookmarksOnly = false;
+            document.getElementById('search-input').value = "";
+            document.getElementById('clear-search').classList.add('hidden');
+            renderCategoryTabs();
+            renderPortalContent();
+        }
+
+        function toggleBookmarksView() {
+            showBookmarksOnly = !showBookmarksOnly;
+            renderCategoryTabs();
+            renderPortalContent();
+        }
+
+        // ==========================================
+        // ৭. হিরো সেকশন ও নিউজ গ্রিড রেন্ডারিং
+        // ==========================================
+        function renderPortalContent() {
+            const heroSection = document.getElementById('hero-section');
+            const filterBar = document.getElementById('filter-status-bar');
+            const filterText = document.getElementById('filter-status-text');
+            const sectionHeading = document.getElementById('section-heading').querySelector('span:last-child');
+            const countBadge = document.getElementById('article-count-badge');
+            const newsGrid = document.getElementById('news-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            let filtered = allArticles.filter(article => {
+                if (showBookmarksOnly) {
+                    return bookmarkedIds.includes(article.id);
+                }
+                const matchesCat = activeCategory === "সব খবর" || article.category === activeCategory;
+                const q = searchQuery.toLowerCase();
+                const matchesQuery = !q || 
+                    article.title.toLowerCase().includes(q) || 
+                    article.summary.toLowerCase().includes(q) || 
+                    article.category.toLowerCase().includes(q) ||
+                    (article.location && article.location.toLowerCase().includes(q));
+                return matchesCat && matchesQuery;
+            });
+
+            const isDefaultHome = activeCategory === "সব খবর" && !searchQuery && !showBookmarksOnly;
+
+            if (isDefaultHome) {
+                heroSection.classList.remove('hidden');
+                filterBar.classList.add('hidden');
+                sectionHeading.textContent = customArticles.length > 0 ? "সদ্য প্রকাশিত ও অন্যান্য সংবাদ" : "আরও স্থানীয় ও জাতীয় সংবাদ";
+                renderHeroSection();
+
+                const heroIds = allArticles.filter(a => a.isLead || a.isSecondary).map(a => a.id);
+                filtered = filtered.filter(a => !heroIds.includes(a.id));
+            } else {
+                heroSection.classList.add('hidden');
+                filterBar.classList.remove('hidden');
+
+                if (showBookmarksOnly) {
+                    filterText.textContent = "আপনার সংরক্ষিত সংবাদ তালিকা";
+                    sectionHeading.textContent = "সংরক্ষিত খবর";
+                } else if (searchQuery) {
+                    filterText.textContent = `"${searchQuery}" অনুসন্ধানের ফলাফল`;
+                    sectionHeading.textContent = "অনুসন্ধান ফলাফল";
+                } else {
+                    filterText.textContent = `বিভাগ: ${activeCategory}`;
+                    sectionHeading.textContent = activeCategory;
+                }
+            }
+
+            countBadge.textContent = `${toBengaliNumber(filtered.length)}টি সংবাদ`;
+
+            if (filtered.length === 0) {
+                newsGrid.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            newsGrid.innerHTML = filtered.map(article => createNewsCardHTML(article)).join('');
+        }
+
+        function renderHeroSection() {
+            const leadArticle = allArticles.find(a => a.isLead) || allArticles[0];
+            const secondaryArticles = allArticles.filter(a => a.isSecondary).slice(0, 3);
+
+            document.getElementById('hero-lead-card').innerHTML = `
+                <article onclick="openArticleModal(${leadArticle.id})" class="group h-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col">
+                    <div class="relative overflow-hidden aspect-[16/9] bg-slate-200 dark:bg-slate-800">
+                        <img src="${leadArticle.image}" alt="${leadArticle.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-red-700 text-white shadow">
+                                ${leadArticle.category}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-800/90 text-white backdrop-blur-sm">
+                                <i class="fa-solid fa-location-dot mr-1"></i>${leadArticle.location}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-serif font-extrabold text-slate-900 dark:text-white group-hover:text-red-700 transition leading-snug">
+                                ${leadArticle.title}
+                            </h2>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+                                ${leadArticle.summary}
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <span><i class="fa-regular fa-clock mr-1"></i> ${leadArticle.timestamp}</span>
+                            <span class="font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">বিস্তারিত পড়ুন <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            document.getElementById('hero-secondary-list').innerHTML = secondaryArticles.map(article => `
+                <article onclick="openArticleModal(${article.id})" class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm hover:shadow-md transition cursor-pointer flex gap-3.5 items-center">
+                    <div class="w-28 h-24 sm:w-32 sm:h-24 flex-shrink-0 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800">
+                        <img src="${article.image}" alt="${article.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${article.category}</span>
+                            <span class="text-slate-300 dark:text-slate-700">•</span>
+                            <span class="text-[11px] text-slate-400">${article.timestamp}</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-serif font-bold text-slate-900 dark:text-white group-hover:text-red-700 transition line-clamp-2 leading-snug">
+                            ${article.title}
+                        </h3>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function createNewsCardHTML(article) {
+            const isBookmarked = bookmarkedIds.includes(article.id);
+            return `
+                <article class="group bg-white dark:bg-slate-900 rounded-2xl border ${article.isCustom ? 'border-emerald-500/60 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col">
+                    <div onclick="openArticleModal(${article.id})" class="relative aspect-[16/10] overflow-hidden bg-slate-200 dark:bg-slate-800 cursor-pointer">
+                        <img src="${article.image}" alt="${article.title}" onerror="this.src='https://placehold.co/800x480/14532d/f0fdf4?text=%E0%A6%A6%E0%A7%88%E0%A6%A8%E0%A6%BF%E0%A6%95+%E0%A6%AE%E0%A6%BF%E0%A6%A0%E0%A6%BE%E0%A6%AA%E0%A7%81%E0%A6%95%E0%A7%81%E0%A6%B0%E0%A7%87%E0%A6%B0+%E0%A6%86%E0%A6%B2%E0%A7%8B'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-900/85 text-white backdrop-blur-sm">
+                                ${article.category}
+                            </span>
+                            ${article.isCustom ? '<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-700 text-white">নতুন প্রকাশিত</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                        <div onclick="openArticleModal(${article.id})" class="cursor-pointer">
+                            <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mb-1">
+                                <i class="fa-solid fa-location-dot mr-1"></i>${article.location || 'মিঠাপুকুর, রংপুর'}
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-serif font-bold text-slate-900 dark:text-white group-hover:text-red-700 transition leading-snug">
+                                ${article.title}
+                            </h3>
+                            <p class="text-slate-600 dark:text-slate-400 text-sm mt-2.5 line-clamp-3 leading-relaxed">
+                                ${article.summary}
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <span><i class="fa-regular fa-clock mr-1"></i> ${article.timestamp}</span>
+                            <div class="flex items-center gap-1">
+                                ${article.isCustom ? `
+                                    <button onclick="deleteCustomArticle(event, ${article.id})" title="সংবাদটি মুছুন" class="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950 text-red-600 transition">
+                                        <i class="fa-solid fa-trash-can text-sm"></i>
+                                    </button>
+                                ` : ''}
+                                <button 
+                                    onclick="toggleBookmarkById(event, ${article.id})" 
+                                    aria-label="সংরক্ষণ করুন"
+                                    class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-red-700 transition">
+                                    <i class="${isBookmarked ? 'fa-solid text-red-700' : 'fa-regular'} fa-bookmark text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        // ==========================================
+        // ৮. সাইডবার: সর্বাধিক পঠিত সংবাদ
+        // ==========================================
+        function renderMostRead() {
+            const topArticles = [...allArticles]
+                .sort((a, b) => b.views - a.views)
+                .slice(0, 5);
+
+            const container = document.getElementById('most-read-list');
+            container.innerHTML = topArticles.map((article, index) => `
+                <div onclick="openArticleModal(${article.id})" class="group flex items-start gap-3.5 cursor-pointer pb-3.5 border-b last:border-b-0 last:pb-0 border-slate-100 dark:border-slate-800">
+                    <span class="w-8 h-8 flex-shrink-0 rounded-xl bg-emerald-50 dark:bg-slate-800 group-hover:bg-red-700 group-hover:text-white text-emerald-800 dark:text-emerald-400 font-serif font-extrabold text-base flex items-center justify-center transition">
+                        ${toBengaliNumber(index + 1)}
+                    </span>
+                    <div>
+                        <h4 class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200 group-hover:text-red-700 transition leading-snug">
+                            ${article.title}
+                        </h4>
+                        <span class="text-[11px] text-slate-400 mt-1 block">${article.category} • ${article.timestamp}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // ৯. আর্টিকেল রিডার মোডাল ও বুকমার্ক লজিক
+        // ==========================================
+        function openArticleModal(articleId) {
+            const article = allArticles.find(a => a.id === articleId);
+            if (!article) return;
+
+            currentModalArticleId = articleId;
+            modalFontStep = 0;
+
+            document.getElementById('modal-category-badge').textContent = `${article.category} • ${article.location || 'মিঠাপুকুর'}`;
+            document.getElementById('modal-title').textContent = article.title;
+            document.getElementById('modal-author').textContent = article.author;
+            document.getElementById('modal-time').textContent = `প্রকাশিত: ${article.timestamp}`;
+            document.getElementById('modal-read-time').textContent = `পাঠের সময়: ${article.readTime}`;
+            document.getElementById('modal-image').src = article.image;
+            document.getElementById('modal-caption').textContent = article.caption;
+
+            const contentContainer = document.getElementById('modal-content');
+            contentContainer.className = "space-y-4 text-slate-800 dark:text-slate-200 leading-relaxed text-base sm:text-lg";
+            contentContainer.innerHTML = article.content.map(para => `<p>${para}</p>`).join('');
+
+            updateModalBookmarkIcon();
+
+            const modal = document.getElementById('article-modal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+            currentModalArticleId = null;
+        }
+
+        function changeModalFontSize(delta) {
+            modalFontStep = Math.max(-1, Math.min(2, modalFontStep + delta));
+            const content = document.getElementById('modal-content');
+            const sizeClasses = [
+                "text-sm sm:text-base",
+                "text-base sm:text-lg",
+                "text-lg sm:text-xl",
+                "text-xl sm:text-2xl"
+            ];
+            content.className = `space-y-4 text-slate-800 dark:text-slate-200 leading-relaxed ${sizeClasses[modalFontStep + 1]}`;
+            showToast(delta > 0 ? 'লেখার আকার বড় করা হয়েছে' : 'লেখার আকার ছোট করা হয়েছে');
+        }
+
+        function toggleBookmarkById(event, id) {
+            event.stopPropagation();
+            if (bookmarkedIds.includes(id)) {
+                bookmarkedIds = bookmarkedIds.filter(item => item !== id);
+                showToast('সংরক্ষিত তালিকা থেকে সরানো হয়েছে');
+            } else {
+                bookmarkedIds.push(id);
+                showToast('সংবাদটি সংরক্ষণ করা হয়েছে');
+            }
+            localStorage.setItem('mithapukur_alo_bookmarks', JSON.stringify(bookmarkedIds));
+            updateBookmarkCount();
+            renderPortalContent();
+        }
+
+        function toggleModalBookmark() {
+            if (!currentModalArticleId) return;
+            if (bookmarkedIds.includes(currentModalArticleId)) {
+                bookmarkedIds = bookmarkedIds.filter(item => item !== currentModalArticleId);
+                showToast('সংরক্ষিত তালিকা থেকে সরানো হয়েছে');
+            } else {
+                bookmarkedIds.push(currentModalArticleId);
+                showToast('সংবাদটি সংরক্ষণ করা হয়েছে');
+            }
+            localStorage.setItem('mithapukur_alo_bookmarks', JSON.stringify(bookmarkedIds));
+            updateBookmarkCount();
+            updateModalBookmarkIcon();
+            renderPortalContent();
+        }
+
+        function updateModalBookmarkIcon() {
+            const btn = document.getElementById('modal-bookmark-btn');
+            const isSaved = bookmarkedIds.includes(currentModalArticleId);
+            btn.innerHTML = `<i class="${isSaved ? 'fa-solid text-red-700' : 'fa-regular'} fa-bookmark"></i>`;
+        }
+
+        function updateBookmarkCount() {
+            document.getElementById('bookmark-count').textContent = toBengaliNumber(bookmarkedIds.length);
+        }
+
+        function shareCurrentArticle() {
+            const article = allArticles.find(a => a.id === currentModalArticleId);
+            if (!article) return;
+
+            const shareText = `${article.title} — দৈনিক মিঠাপুকুরের আলো`;
+            const tempInput = document.createElement('input');
+            tempInput.value = `${shareText} (${window.location.href})`;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('সংবাদের শিরোনাম ও লিংক কপি হয়েছে!');
+            } catch (err) {
+                showToast('শেয়ার করার জন্য প্রস্তুত');
+            }
+            document.body.removeChild(tempInput);
+        }
+    </script>
+</body>
+</html>
